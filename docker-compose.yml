@@ -1,0 +1,41 @@
+services:
+  worker:
+    build: ./worker
+    expose:
+      - "8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    depends_on:
+      worker:
+        condition: service_healthy
+
+  loader:
+    profiles:
+      - load
+    build: ./loader
+    depends_on:
+      worker:
+        condition: service_healthy
+    environment:
+      TARGET_RPS: "8"
+      BURST_RPS: "45"
+      CYCLE_SECONDS: "120"

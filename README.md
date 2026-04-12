@@ -1,123 +1,51 @@
-# predictive-resource-scaling# Predictive Cloud Autoscaling using AI/ML Workload Forecasting
+# predictive-autoscaler
 
-## Overview
+Local demo: Prometheus watches **worker** CPU. A Python **controller** reads that CPU, guesses the next few points with a simple line fit (`numpy.polyfit`), and runs **`docker compose scale`** so you get more or fewer workers (between 1 and 4 by default).
 
-Cloud applications often experience highly dynamic workloads. Traditional reactive autoscaling mechanisms allocate resources only after demand increases, which can cause performance degradation and SLA violations.
+## Need
 
-This project implements a **predictive elastic resource provisioning system** that forecasts future workloads using **AI/ML-based time-series forecasting**. Based on predicted workload patterns, the system proactively scales cloud resources such as containers or virtual machines before demand spikes occur.
+Docker (with `docker compose`). Python 3.10+ and `numpy` for the controller.
 
-The system integrates **workload monitoring, machine learning prediction models, and automated scaling controllers** to improve resource utilization and reduce scaling latency.
+## Start
 
----
+In the repo root:
 
-## Objectives
-
-* Predict cloud workload demand using AI/ML models
-* Implement proactive autoscaling for cloud applications
-* Reduce SLA violations caused by reactive scaling
-* Improve cloud resource utilization and performance
-
----
-
-## Key Features
-
-* Real-time workload monitoring
-* Machine learning based workload prediction
-* Predictive autoscaling for cloud resources
-* Container-based microservice deployment
-* Performance evaluation using workload simulation
-
----
-
-## System Architecture
-
-The proposed system consists of the following components:
-
-1. **Cloud Application**
-
-   * Containerized service deployed using Docker
-
-2. **Monitoring System**
-
-   * Prometheus collects workload metrics
-
-3. **Workload Prediction Model**
-
-   * ML/DL model forecasts future workload patterns
-
-4. **Autoscaling Controller**
-
-   * Dynamically adjusts resources based on predictions
-
----
-
-## Technology Stack
-
-* Python
-* Flask (Microservice Application)
-* Docker
-* Prometheus
-* Grafana
-* Scikit-learn / TensorFlow
-* Kubernetes (optional)
-* Locust (load testing)
-
----
-
-## Repository Structure
-
-```
-predictive-cloud-autoscaling
-
-app/
-    cloud_app.py
-
-monitoring/
-    prometheus.yml
-
-prediction/
-    workload_predictor.py
-
-autoscaler/
-    autoscaler_controller.py
-
-docker/
-    Dockerfile
-
-dataset/
-    workload_data.csv
-
-README.md
+```bash
+docker compose build
+docker compose up -d --scale worker=1
+docker compose --profile load up -d
 ```
 
----
+Prometheus UI: http://localhost:9090  
 
-## Workflow
+Optional: skip the third line if you do not want fake load.
 
-1. Cloud application receives user requests.
-2. Monitoring system collects performance metrics.
-3. ML model predicts future workload demand.
-4. Autoscaling controller adjusts resource allocation.
-5. Cloud resources scale dynamically to meet demand.
+## Controller
 
----
+```bash
+cd controller
+python3 -m pip install -r requirements.txt
+python3 -u scale_loop.py --project-dir ..
+```
 
-## Expected Outcomes
+Wait about a minute after starting Docker so Prometheus has data. Stop the controller with Ctrl+C.
 
-* Improved resource utilization
-* Reduced scaling latency
-* Better system performance during workload spikes
-* Proactive resource provisioning
+- **Predictive** (default): scales using a short **forecast**.  
+- **Reactive:** add `--mode reactive` to use **only** the current CPU.
 
----
+Other flags: `--use-docker-stats`, `--scale-up-over`, `--min-replicas`, `--max-replicas` (see `scale_loop.py` or the first line the script prints).
 
-## References
+Quick check the stack is up: `./scripts/e2e_check.sh`
 
-1. Roy, N., Dubey, A., & Gokhale, A.
-   Efficient Autoscaling in the Cloud Using Predictive Models for Workload Forecasting.
-   IEEE CLOUD 2011.
-   https://doi.org/10.1109/CLOUD.2011.42
+## Stop
 
-2. Xu, M., et al.
-   EsDNN: Deep Neural Network Based Multivariate Workload Prediction.
-   https://arxiv.org/abs/2203.02684
+From the repo root:
+
+```bash
+docker compose --profile load down
+```
+
+## Heads-up
+
+CPU from Prometheus can read **over 100%** on multi-core machines. If scaling acts weird, change the numbers at the top of `controller/scale_loop.py` or use the `--scale-up-over` / `--emergency-over` flags.
+

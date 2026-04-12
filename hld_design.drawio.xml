@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Autoscaling Architecture" id="cdg9FHUlzFUHlDSHCPRg">
+    <mxGraphModel dx="965" dy="573" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="krMtlnyVZJlXo1W72jaC-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;" value="Loader&#xa;(HTTP Load)" vertex="1">
+          <mxGeometry height="60" width="140" x="40" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="krMtlnyVZJlXo1W72jaC-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;" value="Worker (xN)&#xa;Flask App&#xa;/metrics" vertex="1">
+          <mxGeometry height="80" width="160" x="240" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="krMtlnyVZJlXo1W72jaC-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;" value="Prometheus&#xa;(Metrics)" vertex="1">
+          <mxGeometry height="60" width="160" x="240" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="krMtlnyVZJlXo1W72jaC-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;" value="Controller (Python)&#xa;Host" vertex="1">
+          <mxGeometry height="60" width="180" x="480" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="krMtlnyVZJlXo1W72jaC-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;" value="Docker Compose&#xa;(Runtime)" vertex="1">
+          <mxGeometry height="60" width="180" x="480" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="krMtlnyVZJlXo1W72jaC-6" edge="1" parent="1" source="krMtlnyVZJlXo1W72jaC-1" style="endArrow=block;" target="krMtlnyVZJlXo1W72jaC-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="krMtlnyVZJlXo1W72jaC-7" edge="1" parent="1" source="krMtlnyVZJlXo1W72jaC-3" style="endArrow=block;" target="krMtlnyVZJlXo1W72jaC-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="krMtlnyVZJlXo1W72jaC-8" edge="1" parent="1" source="krMtlnyVZJlXo1W72jaC-4" style="dashed=1;endArrow=block;" target="krMtlnyVZJlXo1W72jaC-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="krMtlnyVZJlXo1W72jaC-9" edge="1" parent="1" source="krMtlnyVZJlXo1W72jaC-4" style="dashed=1;endArrow=block;" target="krMtlnyVZJlXo1W72jaC-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="krMtlnyVZJlXo1W72jaC-10" edge="1" parent="1" source="krMtlnyVZJlXo1W72jaC-5" style="dashed=1;endArrow=block;" target="krMtlnyVZJlXo1W72jaC-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
